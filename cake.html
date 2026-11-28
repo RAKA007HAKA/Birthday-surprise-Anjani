@@ -363,12 +363,50 @@
                 transform: translateY(100vh) rotateZ(360deg);
             }
         }
+
+        /* Music toggle button */
+        .music-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 48px;
+            height: 48px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(6px);
+            color: #fff;
+            font-size: 1.4rem;
+            cursor: pointer;
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 15px rgba(255, 113, 182, 0.5);
+        }
+        .music-toggle.show { display: flex; }
+
+        /* Always-visible tap hint (hover does not exist on phones) */
+        .tap-hint {
+            position: absolute;
+            bottom: -45px;
+            left: 50%;
+            transform: translateX(-50%);
+            white-space: nowrap;
+            font-size: 1.1rem;
+            color: #fff;
+            background: rgba(255, 113, 182, 0.75);
+            padding: 6px 18px;
+            border-radius: 20px;
+            animation: bounce 2s ease infinite;
+            pointer-events: none;
+        }
     </style>
 </head>
 <body>
     <h1 class="heading">Let's Celebrate! 🎂</h1>
     <div class="cake-container">
-       
+        <div class="tap-hint">Tap the cake 🎂</div>
         <div class="cake">
             <div class="layer layer-1">
                 <div class="frosting"></div>
@@ -391,6 +429,8 @@
         </div>
     </div>
     <button class="next-page-button">Continue to Next Page</button>
+    <button class="music-toggle" id="musicToggle" aria-label="Mute / Unmute">🔊</button>
+    <audio id="bgSong" src="./Perfect-(Mr-Jat.in).mp3" preload="auto" loop></audio>
 
     <script>
         const cake = document.querySelector('.cake-container');
@@ -545,6 +585,10 @@
             if (isClicked) return;
             isClicked = true;
 
+            // Play the birthday song (allowed because this runs from a tap/click)
+            startSong();
+            document.querySelector('.tap-hint').style.display = 'none';
+
             // Create background particles
             createBackgroundParticles();
 
@@ -610,11 +654,35 @@
             // Add transition effect
             document.body.style.opacity = 0;
             document.body.style.transition = 'opacity 0.5s ease';
+            gsap.to(bgSong, { volume: 0, duration: 0.5 });
             
             setTimeout(() => {
                 // You can replace this with your actual next page URL
                 window.location.href = 'song.html';
             }, 500);
+        });
+
+        // ---------- Song ----------
+        const bgSong = document.getElementById('bgSong');
+        const musicToggle = document.getElementById('musicToggle');
+
+        function startSong() {
+            bgSong.volume = 0;
+            bgSong.play().then(() => {
+                // smooth fade-in
+                gsap.to(bgSong, { volume: 0.9, duration: 3, ease: 'power1.in' });
+            }).catch(err => console.log('Audio blocked:', err));
+            musicToggle.classList.add('show');
+        }
+
+        musicToggle.addEventListener('click', () => {
+            if (bgSong.paused) {
+                bgSong.play();
+                musicToggle.textContent = '🔊';
+            } else {
+                bgSong.pause();
+                musicToggle.textContent = '🔇';
+            }
         });
 
         cake.addEventListener('click', startCelebration);
