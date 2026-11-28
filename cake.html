@@ -401,6 +401,46 @@
             animation: bounce 2s ease infinite;
             pointer-events: none;
         }
+
+        /* Birthday poem card */
+        .poem-card {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: min(88vw, 460px);
+            max-height: 66vh;
+            overflow: hidden;
+            padding: 26px 24px;
+            text-align: center;
+            color: #fff;
+            background: rgba(120, 20, 80, 0.45);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 24px;
+            box-shadow: 0 0 30px rgba(255, 113, 182, 0.5);
+            z-index: 20;
+            opacity: 0;
+            pointer-events: none;
+        }
+        .poem-card h2 {
+            font-size: 1.6rem;
+            margin-bottom: 14px;
+            text-shadow: 0 0 12px rgba(255, 255, 255, 0.6);
+        }
+        .poem-card .line {
+            font-size: 1.05rem;
+            line-height: 1.6;
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        .poem-card .gap { margin-bottom: 12px; }
+        .poem-card .sign {
+            margin-top: 14px;
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
     </style>
 </head>
 <body>
@@ -430,6 +470,18 @@
     </div>
     <button class="next-page-button">Continue to Next Page</button>
     <button class="music-toggle" id="musicToggle" aria-label="Mute / Unmute">🔊</button>
+    <div class="poem-card" id="poemCard">
+        <h2>Happy Birthday, Anjani 🎂</h2>
+        <p class="line">9 saal ho gaye saath, par lagta hai kal ki hi baat hai,</p>
+        <p class="line gap">tum ho to har din khaas hai, har raat meri saugaat hai.</p>
+        <p class="line">Tumhari hassi meri sabse pyaari dhun hai,</p>
+        <p class="line gap">aur tumhara saath meri har dua ka sakoon hai.</p>
+        <p class="line">Cake bhi meetha hai, par tumse zyada nahi,</p>
+        <p class="line gap">tum jaisa koi aur is duniya me nahi.</p>
+        <p class="line">Har saal bas itna maangta hoon,</p>
+        <p class="line gap">tumhari muskaan kabhi kam na ho, aur main har janam tumhara hi rahoon.</p>
+        <p class="line sign">Happy Birthday, meri jaan! ❤️</p>
+    </div>
     <audio id="bgSong" src="./Perfect-(Mr-Jat.in).mp3" preload="auto" loop></audio>
 
     <script>
@@ -589,6 +641,9 @@
             startSong();
             document.querySelector('.tap-hint').style.display = 'none';
 
+            // Show poem lines one by one
+            setTimeout(showPoem, 2200);
+
             // Create background particles
             createBackgroundParticles();
 
@@ -661,6 +716,16 @@
                 window.location.href = 'song.html';
             }, 500);
         });
+
+        function showPoem() {
+            const card = document.getElementById('poemCard');
+            const lines = card.querySelectorAll('.line');
+            const tl = gsap.timeline();
+            tl.to(card, { opacity: 1, duration: 1 });
+            lines.forEach((line) => {
+                tl.to(line, { opacity: 1, y: 0, duration: 0.9, ease: 'power2.out' }, '+=0.7');
+            });
+        }
 
         // ---------- Song ----------
         const bgSong = document.getElementById('bgSong');
